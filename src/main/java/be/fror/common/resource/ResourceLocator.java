@@ -247,6 +247,33 @@ public final class ResourceLocator {
     }
 
     /**
+     * Adds any class loader. Guava 18 only scans {@link URLClassLoader}s, and since Java 9 the
+     * application class loader is not one: its class path is then scanned through a
+     * {@link URLClassLoader} built from {@code java.class.path}.
+     *
+     * @param classLoader
+     * @return
+     * @throws IllegalArgumentException
+     */
+    public Builder addClassLoader(ClassLoader classLoader) {
+      checkNotNull(classLoader, "classLoader must not be null");
+      if (classLoader instanceof URLClassLoader) {
+        return addClassLoader((URLClassLoader) classLoader);
+      }
+      List<URL> urls = new ArrayList<>();
+      for (String entry : System.getProperty("java.class.path", "").split(java.io.File.pathSeparator)) {
+        if (entry.isEmpty()) {
+          continue;
+        }
+        try {
+          urls.add(new java.io.File(entry).toURI().toURL());
+        } catch (MalformedURLException unused) {
+        }
+      }
+      return addClassLoader(new URLClassLoader(urls.toArray(new URL[0]), classLoader));
+    }
+
+    /**
      *
      * @param jarSource
      * @return throws IllegalArgumentException
