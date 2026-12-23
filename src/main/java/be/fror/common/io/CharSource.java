@@ -44,8 +44,8 @@ public abstract class CharSource {
 
   public BufferedReader openBufferedStream() throws UncheckedIOException {
     Reader reader = openStream();
-    if (reader instanceof BufferedReader bufferedReader) {
-      return bufferedReader;
+    if (reader instanceof BufferedReader) {
+      return (BufferedReader) reader;
     } else {
       return new BufferedReader(reader);
     }
